@@ -124,16 +124,10 @@ public class Client {
             System.out.println("  Threads per server: " + threadsPerServer);
             System.out.println();
 
-            // ---- Placeholder ----
-            // This is where the coordinator will take over next:
-            //   1. Look up each server via RMI using serverHosts/serverPorts
-            //   2. ping() each one
-            //   3. Split the search space across servers
-            //   4. Call search() on each server in parallel
-            //   5. Cancel the others once one reports FOUND
-            //   6. Print the final result and total time
-            System.out.println("(Coordinator logic not yet implemented - this is just the CLI for now.)");
-            System.out.println();
+            // Hand off to the coordinator, which looks up the servers over RMI,
+            // splits the search space between them, runs the search in parallel,
+            // and reports the final result.
+            Coordinator.runSearch(md5HashValue, passwordLength, serverHosts, serverPorts, threadsPerServer);
 
             // Ask if the user wants to run another search
             String choice;
