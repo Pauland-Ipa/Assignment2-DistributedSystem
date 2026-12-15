@@ -84,25 +84,71 @@ Use **3 terminals** on the same machine:
 ---
 
 ### Configuration C: 2 Networked Physical Machines, 1 Server per Machine
-1. Find each machine's local IPv4 address:
-   * **Windows:** Run `ipconfig` and look for `IPv4 Address` (e.g., `192.168.1.10`).
-   * **macOS / Linux:** Run `ifconfig` or `ip a`.
-2. Start one server on each machine using its own IPv4 address:
-   * **Machine 1 (example IP `192.168.1.10`):**
-     ```bash
-     java SearchServer 1099 Server-1 192.168.1.10
-     ```
-   * **Machine 2 (example IP `192.168.1.11`):**
-     ```bash
-     java SearchServer 1099 Server-2 192.168.1.11
-     ```
-3. On Machine 1 (or a separate client terminal), start the client:
-   ```bash
-   java Client
-   ```
-4. **CLI Server Input:** `2` servers → Server 1: `192.168.1.10:1099`, Server 2: `192.168.1.11:1099`
 
-> **Tip for Configuration C:** If the client cannot connect across laptops, temporarily allow Java (`java.exe` / JDK) through Windows Defender Firewall on the Private network profile.
+In this setup, each server runs on a **different physical computer**. One computer
+also runs the client. The computers talk to each other over the network, so instead
+of using `localhost`, you use each computer's **IP address**.
+
+**Step 1 — Put both computers on the same network.**
+Connect both laptops to the **same Wi-Fi** (or the same router). This is required —
+if they are on different networks, they cannot find each other.
+
+**Step 2 — Find each computer's IP address.**
+On **each** computer, open a terminal and run the command for your operating system:
+
+* **Windows:** type `ipconfig` and press Enter. Look for the line that says
+  **IPv4 Address** — it looks like `192.168.1.10`.
+* **macOS:** type `ipconfig getifaddr en0` and press Enter (use `en1` if nothing shows).
+* **Linux:** type `hostname -I` and press Enter, and use the first address shown.
+
+Write down both addresses. In the examples below:
+* Computer 1 = `192.168.1.10`
+* Computer 2 = `192.168.1.11`
+(Your real numbers will be different — use your own.)
+
+**Step 3 — Copy the code to both computers and compile on each.**
+On both computers, get the project folder (e.g. `git clone` the repository) and run:
+```bash
+javac *.java
+```
+
+**Step 4 — Start one server on each computer, using that computer's own IP address
+as the third input.**
+
+* On **Computer 1** (`192.168.1.10`):
+  ```bash
+  java SearchServer 1099 Server-1 192.168.1.10
+  ```
+* On **Computer 2** (`192.168.1.11`):
+  ```bash
+  java SearchServer 1099 Server-2 192.168.1.11
+  ```
+Both can use port `1099` because they are on different computers. The IP address at
+the end is important — it tells the other computer how to connect back.
+
+**Step 5 — Start the client on Computer 1.**
+```bash
+java Client
+```
+
+**Step 6 — When the client asks for server details, enter the IP addresses (not
+`localhost`):**
+* Number of servers: `2`
+* Server 1 → Host: `192.168.1.10`, Port: `1099`
+* Server 2 → Host: `192.168.1.11`, Port: `1099`
+
+---
+
+> **If the client cannot connect across the two computers, check these two things first:**
+>
+> 1. **Firewall:** Windows often blocks the connection. On each computer, allow
+>    Java through Windows Defender Firewall on the **Private** network profile.
+> 2. **Network blocking:** Some Wi-Fi networks (especially campus or public Wi-Fi)
+>    block computers from talking directly to each other. If the firewall is open
+>    and it still won't connect, use a **phone hotspot** or a **home router** instead.
+>
+> **Tip:** Before running the real timed experiments, do one quick 2-character search
+> first to confirm the two computers connect. Fix any network issue now, not later.
 
 ---
 
